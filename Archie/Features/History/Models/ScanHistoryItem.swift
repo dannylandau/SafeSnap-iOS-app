@@ -173,3 +173,32 @@ public struct ScanHistoryItem: Codable, Identifiable, Equatable {
         try c.encode(appVersion, forKey: .appVersion)
     }
 }
+
+extension ScanHistoryItem {
+    /// The score History shows, 0-10: the lowest of the child, dog and cat scores saved with this scan, so something
+    /// dangerous only for a cat is never listed in green.
+    ///
+    /// Saved scores come on two scales:
+    ///  - scans from the server: every card is 0-10. Only `safetyScore.overall` can be 0-100 (its `maxScore` says so),
+    ///    and it stands in for the child's score when that is missing;
+    ///  - older scans without a server result: 0-100 when any of their scores is above 10.
+    var lowestScore10: Int {
+        let child = analysis.childSafetyScore
+        let pets = [analysis.dogSafetyScore, analysis.catSafetyScore].compactMap { $0 }
+
+        guard let server = productAnalysis else {
+            let all = pets + [child]
+            let isHundred = all.contains { $0 > 10 }
+            return all.map { Self.outOfTen($0, isHundred: isHundred) }.min() ?? 0
+        }
+
+        let childIsOverall = server.analysis.kidSafety.score == nil
+        let child10 = Self.outOfTen(child, isHundred: child > 10 || (childIsOverall && server.safetyScore.maxScore > 10))
+        return ([child10] + pets.map { Self.outOfTen($0, isHundred: $0 > 10) }).min() ?? 0
+    }
+
+    private static func outOfTen(_ value: Int, isHundred: Bool) -> Int {
+        let score = isHundred ? Int((Double(value) / 10).rounded()) : value
+        return max(0, min(10, score))
+    }
+}

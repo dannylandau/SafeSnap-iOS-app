@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct PetSafetyPanel: View {
-    @AppStorage("includeDogSafety") private var includeDogSafety = false
-    @AppStorage("includeCatSafety") private var includeCatSafety = false
+    @AppStorage("includeDogSafety") private var includeDogSafety = true
+    @AppStorage("includeCatSafety") private var includeCatSafety = true
     @State private var expanded = false
 
     var body: some View {

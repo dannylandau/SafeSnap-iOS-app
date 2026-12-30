@@ -118,6 +118,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7DBA4AD12E0DEA1800CB1313 /* Build configuration list for PBXNativeTarget "Archie" */;
 			buildPhases = (
+				7D4400012FC0440000000001 /* Check RevenueCat key (Release) */,
 				7DBA4AAC2E0DEA1700CB1313 /* Sources */,
 				7DBA4AAD2E0DEA1700CB1313 /* Frameworks */,
 				7DBA4AAE2E0DEA1700CB1313 /* Resources */,
@@ -256,6 +257,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7D4400012FC0440000000001 /* Check RevenueCat key (Release) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Archie/Resources/Secrets.plist",
+			);
+			name = "Check RevenueCat key (Release)";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Without a RevenueCat key the app gives everyone Premium for free, so a release build must not go out without one.\n[ \"$CONFIGURATION\" = \"Release\" ] || exit 0\nkey=$(/usr/bin/plutil -extract RevenueCatAPIKey raw -o - \"$SCRIPT_INPUT_FILE_0\" 2>/dev/null)\ncase \"$key\" in\n  appl_?*) exit 0 ;;\nesac\necho \"error: RevenueCatAPIKey is missing. Copy Archie/Resources/Secrets.plist.template to Archie/Resources/Secrets.plist and set RevenueCatAPIKey to the App Store key from RevenueCat (it starts with appl_). Never commit that file.\"\nexit 1\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7DBA4AAC2E0DEA1700CB1313 /* Sources */ = {
@@ -427,7 +448,7 @@
 				CODE_SIGN_ENTITLEMENTS = Archie/Archie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = H56SLCRAL5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -447,7 +468,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.VariFax.Archie;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -470,7 +491,7 @@
 				CODE_SIGN_ENTITLEMENTS = Archie/Archie.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 43;
+				CURRENT_PROJECT_VERSION = 44;
 				DEVELOPMENT_TEAM = H56SLCRAL5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -490,7 +511,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.VariFax.Archie;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

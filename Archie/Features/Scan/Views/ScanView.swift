@@ -32,8 +32,9 @@ enum ScanPhase: Equatable {
 struct ScanView: View {
     @StateObject private var viewModel: ScanViewModel
     @StateObject private var cameraViewModel: CameraViewModel
-    @AppStorage("includeDogSafety") private var includeDog = false
-    @AppStorage("includeCatSafety") private var includeCat = false
+    // On unless this person turned it off: a saved choice always wins over the default.
+    @AppStorage("includeDogSafety") private var includeDog = true
+    @AppStorage("includeCatSafety") private var includeCat = true
     @AppStorage("didShowLimitedPhotosAlert") private var didShowLimitedPhotosAlert = false
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var isPhotoPickerPresented = false
