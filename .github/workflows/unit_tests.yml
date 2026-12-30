@@ -30,6 +30,22 @@ jobs:
             -enableCodeCoverage YES | xcpretty
         continue-on-error: false
 
+      - name: 🔑 A release build needs the RevenueCat key
+        run: |
+          set -o pipefail
+          release() {
+            xcodebuild build -project Archie.xcodeproj -scheme Archie -configuration Release \
+              -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO > "$1" 2>&1
+          }
+          if release without-key.log; then echo "::error::The release build passed without a key"; exit 1; fi
+          grep -m1 "error: RevenueCatAPIKey is missing" without-key.log || { tail -40 without-key.log; exit 1; }
+
+          # A made-up value, only to prove the release build compiles. Real keys never belong in this repository.
+          plutil -create xml1 Archie/Resources/Secrets.plist
+          plutil -insert RevenueCatAPIKey -string appl_made_up_for_this_check Archie/Resources/Secrets.plist
+          release with-key.log || { grep -E "error:" with-key.log; tail -40 with-key.log; exit 1; }
+          tail -3 with-key.log
+
       - name: 📊 Upload code coverage (optional)
         if: always()
         uses: codecov/codecov-action@v3
