@@ -27,8 +27,30 @@ jobs:
             -project Archie.xcodeproj \
             -scheme Archie \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath Tests.xcresult \
             -enableCodeCoverage YES | xcpretty
         continue-on-error: false
+
+      - name: 🧾 What really ran
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results summary --path Tests.xcresult > summary.json
+          xcrun xcresulttool get test-results tests --path Tests.xcresult > tests.json
+          python3 - <<'PY'
+          import json, sys
+          s = json.load(open("summary.json"))
+          print({k: s.get(k) for k in ("result", "totalTestCount", "passedTests", "failedTests", "skippedTests")})
+          def walk(node):
+              if node.get("nodeType") == "Test Case":
+                  print(node.get("result"), "-", node.get("nodeIdentifier") or node.get("name"))
+              for child in node.get("children", []):
+                  walk(child)
+          for node in json.load(open("tests.json")).get("testNodes", []):
+              walk(node)
+          for failure in s.get("testFailures", []):
+              print("::error::" + str(failure.get("testIdentifierString")) + ": " + str(failure.get("failureText")))
+          sys.exit(0 if s.get("passedTests", 0) > 0 and not s.get("failedTests") else 1)
+          PY
 
       - name: 🔑 A release build needs the RevenueCat key
         run: |
