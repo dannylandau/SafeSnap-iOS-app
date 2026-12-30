@@ -21,7 +21,7 @@ struct ScanCategoryGridView: View {
         LazyVGrid(columns: columns, alignment: .center, spacing: 12) {
             ForEach(categories) { category in
                 VStack(spacing: 6) {
-                    Image(category.iconName)
+                    Image(decorative: category.iconName)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(category.tint)
                         .frame(width: 32, height: 32)
@@ -30,6 +30,7 @@ struct ScanCategoryGridView: View {
                     Text(category.title)
                         .font(.caption)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundColor(.primary)
                 }
                 .frame(maxWidth: .infinity)

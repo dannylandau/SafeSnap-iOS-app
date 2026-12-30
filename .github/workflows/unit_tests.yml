@@ -22,9 +22,10 @@ jobs:
 
       - name: 🔍 Run tests
         run: |
+          set -o pipefail
           xcodebuild test \
-            -project SafeSnap.xcodeproj \
-            -scheme SafeSnap \
+            -project Archie.xcodeproj \
+            -scheme Archie \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
             -enableCodeCoverage YES | xcpretty
         continue-on-error: false

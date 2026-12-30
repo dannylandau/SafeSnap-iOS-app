@@ -136,7 +136,7 @@ private struct HistoryListRow: View {
                 Text(item.productName)
                     .font(.headline)
                     .foregroundColor(.primary)
-                Text("\(formattedScore)/10 Safety Score")
+                Text("\(item.lowestScore10)/10 Safety Score")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(scoreColor)
             }
@@ -150,15 +150,11 @@ private struct HistoryListRow: View {
         )
     }
 
-    private var formattedScore: String {
-        let normalized = max(0, min(100, item.analysis.childSafetyScore))
-        return String(format: "%.0f", Double(normalized))
-    }
-
+    /// Same colors as the result screen.
     private var scoreColor: Color {
-        switch item.analysis.childSafetyScore {
-        case 0..<40: return .red
-        case 40..<70: return .orange
+        switch item.lowestScore10 {
+        case ..<4: return .red
+        case 4...7: return .orange
         default: return .green
         }
     }
